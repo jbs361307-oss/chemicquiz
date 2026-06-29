@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>물질과 화학식 마스터 퀴즈</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+        }
+        .quiz-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .quiz-header h1 { margin: 0 0 10px 0; font-size: 24px; font-weight: 700; }
+        .quiz-header p { margin: 0; opacity: 0.9; font-size: 14px; }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+        .code-box {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 18px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 15px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        /* 이스터에그 영역 스타일 */
+        .easter-egg-box {
+            background-color: #fff1f2;
+            border: 2px dashed #f43f5e;
+            color: #9f1239;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 500;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+        .easter-egg-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #e11d48;
+            margin-bottom: 12px;
+        }
+
+        /* 두 개 입력창 구역 */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .input-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .input-label {
+            font-weight: 700;
+            color: #475569;
+            width: 80px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn-container {
+            display: flex;
+            justify-content: flex-end;
+        }
+        button {
+            padding: 12px 24px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background-color: #2563eb; }
+        
+        .result-box {
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+        }
+        .correct { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .incorrect { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .explanation-box {
+            background-color: #f1f5f9;
+            border-left: 4px solid #3b82f6;
+            padding: 14px;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #334155;
+            border-radius: 0 8px 8px 0;
+            display: none;
+            line-height: 1.6;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h1>과학 수행평가 - 물질과 화학식 마스터 퀴즈</h1>
+        <p>물질의 설명을 보고 이름과 화학식을 모두 맞춰보세요! (총 9문항 무작위 셔플)</p>
+    </div>
+
+    <div id="intro-card" class="card" style="text-align: center;">
+        <div class="easter-egg-box">
+            <div class="easter-egg-title">📢 화학 탐험대 주목!</div>
+            <p>
+                물질 이름뿐만 아니라 원소 기호 조합(화학식)까지 정확하게 써야 인정됩니다!<br>
+                대소문자(예: NaCl) 구분을 확실하게 신경 써주세요.<br>
+                <b>준비가 되었다면 아래 버튼을 눌러 시험을 시작하세요!</b>
+            </p>
+        </div>
+        <button onclick="startQuiz()" style="background: linear-gradient(to right, #3b82f6, #8b5cf6); padding: 15px 40px; font-size: 16px; border-radius: 30px; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);">
+            🔥 퀴즈 시작하기 (Start)
+        </button>
+    </div>
+
+    <div id="quiz-card" class="card" style="display: none;">
+        <div id="card-title" class="card-title">📌 문제를 불러오는 중입니다...</div>
+        <div id="dialogue-box" class="code-box"></div>
+        
+        <div class="input-group">
+            <div class="input-field">
+                <span class="input-label">물질명</span>
+                <input type="text" id="user-name" placeholder="물질 이름을 입력하세요.">
+            </div>
+            <div class="input-field">
+                <span class="input-label">화학식</span>
+                <input type="text" id="user-formula" placeholder="화학식을 입력하세요." onkeydown="if(event.key==='Enter') checkAnswer()">
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button id="submit-btn" onclick="checkAnswer()">정답 제출</button>
+        </div>
+
+        <div id="result-box" class="result-box"></div>
+        <div id="explanation-box" class="explanation-box"></div>
+        
+        <div class="nav-buttons">
+            <button id="next-btn" onclick="nextQuestion()" style="display: none; background-color: #8b5cf6;">다음 문제 ➡️</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 과학 퀴즈 데이터 정의 (제시해주신 내용 완벽 반영)
+    const quizData = [
+        {id: 1, desc: "짠맛을 내는 소금의 주성분이며, 식염수 등에 사용된다.", name: "염화나트륨", formula: "NaCl", altName: "염화나트륨"},
+        {id: 2, desc: "장마철에 습기 제거제로 사용되고, 겨울철에 제설제로도 사용된다.", name: "염화칼슘", formula: "CaCl2"},
+        {id: 3, desc: "달걀 껍데기의 주성분이며, 대리석, 석회석 등에도 많이 포함되어 있다.", name: "탄산칼슘", formula: "CaCO3"},
+        {id: 4, desc: "속이 쓰릴 때 먹는 약인 제산제의 주 성분이다.", name: "수산화마그네슘", formula: "Mg(OH)2"},
+        {id: 5, desc: "철이 공기 중의 산소와 반응해 부식되어 녹슨 상태의 물질로, 철광석의 주성분이다.", name: "산화철", formula: "Fe2O3", isFe: true}, // 산화 철(III) 및 산화 철 모두 인정용 로직 플래그
+        {id: 6, desc: "음식의 조미료로 단맛을 낼 때 사용된다.", name: "설탕", formula: "C12H22O11"},
+        {id: 7, desc: "과자 봉지에 채우는 충전재로 사용된다.", name: "질소", formula: "N2"},
+        {id: 8, desc: "생명체의 호흡으로 생성되고, 광합성에 사용된다.", name: "이산화탄소", formula: "CO2"},
+        {id: 9, desc: "소독용 알코올로 사용된다.", name: "에탄올", formula: "C2H5OH"}
+    ];
+
+    let shuffledQuiz = [];
+    let currentIdx = 0;
+    let score = 0;
+
+    function startQuiz() {
+        document.getElementById("intro-card").style.display = "none";
+        document.getElementById("quiz-card").style.display = "block";
+        initQuiz();
+    }
+
+    function initQuiz() {
+        // 전체 9개 문항을 무작위 랜덤 복사 및 셔플
+        shuffledQuiz = [...quizData].sort(() => Math.random() - 0.5);
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentIdx >= shuffledQuiz.length) {
+            showFinalResult();
+            return;
+        }
+        
+        const q = shuffledQuiz[currentIdx];
+        document.getElementById("card-title").innerText = `📌 다음 물질의 설명을 보고 물질명과 화학식을 각각 작성하시오. (문제 ${currentIdx + 1}/9)`;
+        document.getElementById("dialogue-box").innerText = q.desc;
+        
+        // 입력창 및 UI 초기화
+        document.getElementById("user-name").value = "";
+        document.getElementById("user-formula").value = "";
+        document.getElementById("user-name").disabled = false;
+        document.getElementById("user-formula").disabled = false;
+        document.getElementById("submit-btn").disabled = false;
+        document.getElementById("result-box").style.display = "none";
+        document.getElementById("explanation-box").style.display = "none";
+        document.getElementById("next-btn").style.display = "none";
+    }
+
+    function checkAnswer() {
+        const q = shuffledQuiz[currentIdx];
+        
+        // 사용자가 입력한 값 공백 제거 처리
+        const inputName = document.getElementById("user-name").value.trim().replace(/\s+/g, '');
+        const inputFormula = document.getElementById("user-formula").value.trim().replace(/\s+/g, '');
+        
+        const targetFormula = q.formula.replace(/\s+/g, '');
+        
+        // 물질 이름 정답 판정 (산화 철 예외 처리 포함)
+        let isNameCorrect = false;
+        if (q.isFe) {
+            // 산화 철, 산화철, 산화철(III), 산화철(3) 모두 인정
+            if (inputName === "산화철" || inputName === "산화철(III)" || inputName === "산화철(3)") {
+                isNameCorrect = true;
+            }
+        } else {
+            if (inputName === q.name) {
+                isNameCorrect = true;
+            }
+        }
+        
+        // 화학식 정답 판정
+        let isFormulaCorrect = (inputFormula === targetFormula);
+        
+        const resultBox = document.getElementById("result-box");
+        const expBox = document.getElementById("explanation-box");
+        
+        // 두 개가 모두 맞아야 정답 처리
+        if (isNameCorrect && isFormulaCorrect) {
+            score++;
+            resultBox.className = "result-box correct";
+            resultBox.innerText = "⭕ 정답입니다! 둘 다 맞추셨습니다.";
+        } else {
+            resultBox.className = "result-box incorrect";
+            let failReason = "";
+            if (!isNameCorrect && !isFormulaCorrect) failReason = "이름과 화학식 모두 틀렸습니다.";
+            else if (!isNameCorrect) failReason = "물질 이름이 틀렸습니다.";
+            else failReason = "화학식이 틀렸습니다.";
+            
+            resultBox.innerText = `❌ 오답입니다. (${failReason})`;
+        }
+        
+        // 정답 정식 서식 가이드 노출
+        expBox.innerHTML = `
+            <b>정답 정보 확인</b><br>
+            • <b>정식 물질명:</b> ${q.isFe ? '산화 철 또는 산화 철(III)' : q.name}<br>
+            • <b>올바른 화학식:</b> ${q.formula}
+        `;
+        
+        resultBox.style.display = "block";
+        expBox.style.display = "block";
+        
+        document.getElementById("user-name").disabled = true;
+        document.getElementById("user-formula").disabled = true;
+        document.getElementById("submit-btn").disabled = true;
+        document.getElementById("next-btn").style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        showQuestion();
+    }
+
+    function showFinalResult() {
+        document.getElementById("quiz-card").innerHTML = `
+            <div style="text-align: center; padding: 20px;">
+                <h2 style="color: #7c3aed; margin-bottom: 15px;">🎉 모든 과학 테스트가 완료되었습니다! 🎉</h2>
+                <p style="font-size: 18px; font-weight: 500;">최종 채점 결과: <b style="font-size: 24px; color: #3b82f6;">${score} / 9</b> 문제 완벽 획득</p>
+                <button onclick="location.reload()" style="margin-top: 20px; background-color: #64748b;">처음부터 다시 도전 🔄</button>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>
